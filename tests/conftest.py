@@ -28,7 +28,11 @@ class FakeEmbedder:
     """Túi từ băm: câu có chung từ thì gần nhau. Đủ để kiểm tra luồng code."""
     name = "fake-embedder"
 
+    def __init__(self):
+        self.calls = []                       # ghi lại is_query của mỗi lần gọi
+
     def encode(self, texts, *, is_query):
+        self.calls.append(is_query)
         vectors = np.zeros((len(texts), 256), dtype="float32")
         for row, text in enumerate(texts):
             for word in re.findall(r"\w+", text.lower()):

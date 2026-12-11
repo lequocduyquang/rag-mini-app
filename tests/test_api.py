@@ -19,6 +19,8 @@ def test_ask_returns_answer_and_sources(client):
 def test_ask_validates_input(client):
     assert client.post("/api/ask", json={"question": ""}).status_code == 422
     assert client.post("/api/ask", json={"question": "hỏi", "k": 99}).status_code == 422
+    assert client.post("/api/ask", json={"question": "hỏi", "k": 0}).status_code == 422
+    assert client.post("/api/ask", json={"question": "x" * 1001}).status_code == 422
 
 
 def test_ask_unknown_collection_is_404(client):
@@ -33,7 +35,9 @@ def test_upload_then_ask(client):
     created = r.json()
     assert created["files"] == ["noi-quy.txt"] and created["chunks"] == 1
     r = client.post("/api/ask", json={"question": "Nghỉ phép mấy ngày?", "collection_id": created["id"]})
-    assert r.json()["sources"][0]["source"] == "noi-quy.txt"
+    sources = r.json()["sources"]
+    assert sources[0]["source"] == "noi-quy.txt"
+    assert len(sources) == 1        # kho chỉ có 1 đoạn dù k mặc định là 2: phải bỏ kết quả -1 của FAISS
 
 
 def test_upload_rejects_bad_type(client):

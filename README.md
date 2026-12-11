@@ -172,6 +172,15 @@ pytest -q
 - Thêm văn bản luật khác: sửa `LAWS` trong `scripts/fetch_laws.py`.
 - Trả lời dạng stream, chữ hiện dần ra.
 
+## Gặp lỗi
+
+| Lỗi | Nguyên nhân | Cách xử lý |
+|---|---|---|
+| `OSError: Can't load the model for 'intfloat/multilingual-e5-small'`, trong log có `403 Forbidden ... cas-server.xethub.hf.co` | Mạng công ty hoặc VPN chặn máy chủ Xet của Hugging Face | App đã tự tắt Xet (`HF_HUB_DISABLE_XET=1` trong `app/__init__.py`). Vẫn lỗi thì tắt VPN, đổi mạng, hoặc chạy trên Colab |
+| `zsh: segmentation fault python -m app` trên Mac | faiss và torch mỗi bên mang một bản OpenMP riêng, cùng chạy nhiều luồng thì xung đột | App đã tự đặt `OMP_NUM_THREADS=1` trong `app/__init__.py`. Nếu ông tự viết script riêng, đặt biến này trước khi import faiss hoặc torch |
+| Câu trả lời sai hoặc lạc đề | Qwen 0.5B nhỏ, đọc hiểu văn bản luật còn yếu | Mở "📚 Xem các đoạn đã tìm được": nếu đoạn đúng mà trả lời sai thì lỗi ở LLM. Có GPU thì đổi `LLM_MODEL=Qwen/Qwen2.5-1.5B-Instruct` |
+| Lần đầu hỏi rất lâu | Đang tải model (khoảng 1,5 GB) và mã hoá tài liệu | Chỉ lần đầu. Lần sau model nằm trong cache, kho nằm trong `.cache/` |
+
 ## Dữ liệu và lưu ý
 
 Văn bản luật lấy từ dataset [th1nhng0/vietnamese-legal-documents](https://huggingface.co/datasets/th1nhng0/vietnamese-legal-documents), giấy phép CC BY 4.0. Xem `data/ATTRIBUTION.md`.
