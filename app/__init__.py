@@ -1,0 +1,6 @@
+import os
+
+# Tải model qua HTTP thường thay vì máy chủ Xet (cas-server.xethub.hf.co).
+# Nhiều mạng công ty hoặc VPN chặn Xet, gây lỗi 403 rồi báo "Can't load the model".
+# Phải đặt trước khi huggingface_hub được import. Muốn bật lại Xet: HF_HUB_DISABLE_XET=0
+os.environ.setdefault("HF_HUB_DISABLE_XET", "1")
