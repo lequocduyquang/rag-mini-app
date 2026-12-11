@@ -5,9 +5,11 @@ from app.services.rag import Answer, Collection
 
 
 class AskRequest(BaseModel):
-    question: str = Field(min_length=1, max_length=1000, examples=["Vượt đèn đỏ bằng xe máy bị phạt bao nhiêu?"])
-    collection_id: str = Field(default="luat", examples=["luat"])
-    k: int | None = Field(default=None, ge=1, le=10, description="Số đoạn lấy ra; bỏ trống thì dùng mặc định")
+    # TODO 7: thêm kiểm tra bằng Field (giống bài 04): câu hỏi dài 1 đến 1000 ký tự, k từ 1 đến 10.
+    # Sai thì FastAPI tự trả 422, chưa tốn công tìm kiếm.
+    question: str
+    collection_id: str = "luat"
+    k: int | None = None
 
 
 class SourceOut(BaseModel):

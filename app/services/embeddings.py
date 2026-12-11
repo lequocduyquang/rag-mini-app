@@ -23,6 +23,8 @@ class E5Embedder:
         if self._model is None:                       # nạp lần đầu dùng, để app khởi động nhanh
             from sentence_transformers import SentenceTransformer
             self._model = SentenceTransformer(self.name)
-        prefix = "query: " if is_query else "passage: "
-        vectors = self._model.encode([prefix + t for t in texts], normalize_embeddings=True, batch_size=32)
-        return vectors.astype("float32")
+        # TODO 2: mã hoá theo đúng cách của họ e5.
+        # - Câu hỏi thêm tiền tố "query: ", tài liệu thêm "passage: "
+        # - self._model.encode(..., normalize_embeddings=True, batch_size=32) để mỗi vector dài 1
+        # - FAISS cần float32: .astype("float32")
+        raise NotImplementedError("TODO 2: E5Embedder.encode")

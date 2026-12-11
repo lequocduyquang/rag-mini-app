@@ -54,4 +54,5 @@ async def upload_collection(
 
 @router.post("/ask", response_model=AskResponse)
 def ask(body: AskRequest, service: ServiceDep) -> AskResponse:
-    return AskResponse.from_answer(service.ask(body.collection_id, body.question, body.k))
+    # TODO 8: gọi service.ask(collection_id, question, k) rồi đổi kết quả sang AskResponse.from_answer(...)
+    raise NotImplementedError("TODO 8: POST /api/ask")

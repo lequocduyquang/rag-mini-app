@@ -38,10 +38,11 @@ def _title(path: Path, text: str, display_name: str | None) -> str:
 
 
 def _sections(text: str) -> list[tuple[str, str]]:
-    parts = _ARTICLE.split(text)          # [phần mở đầu, tiêu đề Điều 1, nội dung, tiêu đề Điều 2, ...]
-    if len(parts) == 1:
-        return [("", text)]
-    return [(parts[i].strip(), parts[i + 1]) for i in range(1, len(parts), 2)]
+    # TODO 1: tách văn bản theo từng Điều, trả về list (tiêu đề Điều, nội dung).
+    # - _ARTICLE.split(text) cho ra [phần mở đầu, tiêu đề Điều 1, nội dung 1, tiêu đề Điều 2, nội dung 2, ...]
+    # - Không có Điều nào (list chỉ có 1 phần tử): trả về [("", text)]
+    # - Có Điều: bỏ phần mở đầu, ghép từng cặp (tiêu đề.strip(), nội dung)
+    raise NotImplementedError("TODO 1: _sections")
 
 
 def split_document(path: Path, chunk_size: int, chunk_overlap: int, display_name: str | None = None) -> list[Chunk]:

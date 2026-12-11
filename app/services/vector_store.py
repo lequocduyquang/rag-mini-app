@@ -21,14 +21,17 @@ class VectorStore:
     def build(cls, chunks: list[Chunk], embedder: Embedder) -> "VectorStore":
         if not chunks:
             raise ValueError("Không có đoạn chữ nào để đưa vào kho")
-        vectors = embedder.encode([c.context for c in chunks], is_query=False)
-        index = faiss.IndexFlatIP(vectors.shape[1])   # vector dài 1 nên tích vô hướng chính là cosine
-        index.add(vectors)
-        return cls(index, chunks)
+        # TODO 3: dựng kho FAISS.
+        # - Mã hoá chunk.context của mọi đoạn (đây là tài liệu, không phải câu hỏi)
+        # - Tạo faiss.IndexFlatIP với số chiều = số cột của ma trận vector, rồi add vào
+        # - return cls(index, chunks)
+        raise NotImplementedError("TODO 3: VectorStore.build")
 
     def search(self, query_vector: np.ndarray, k: int) -> list[tuple[Chunk, float]]:
-        scores, ids = self._index.search(query_vector, k)
-        return [(self.chunks[i], float(s)) for s, i in zip(scores[0], ids[0]) if i != -1]
+        # TODO 4: tìm k đoạn gần nhất.
+        # - self._index.search(query_vector, k) trả về (điểm, vị trí), mỗi thứ là ma trận 1 hàng
+        # - Ghép thành list (self.chunks[vị trí], float(điểm)); bỏ các vị trí -1 (kho ít hơn k đoạn)
+        raise NotImplementedError("TODO 4: VectorStore.search")
 
     def save(self, directory: Path) -> None:
         directory.mkdir(parents=True, exist_ok=True)

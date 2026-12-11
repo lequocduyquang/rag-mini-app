@@ -127,17 +127,28 @@ sequenceDiagram
 
 Bản đầy đủ ở [docs/system-design.md](docs/system-design.md): các lớp trong code, luồng tạo kho, mô hình dữ liệu, các quyết định thiết kế kèm lý do, chạy đồng thời, an toàn, và muốn chạy thật cho nhiều người thì đổi gì.
 
-## Bài tập: branch `develop`
+## Bài tập: branch `develop` (bạn đang ở đây)
 
-Branch [`develop`](https://github.com/lequocduyquang/rag-mini-app/tree/develop) là bản bài tập: 8 chỗ quan trọng bị xoá ruột, thay bằng `raise NotImplementedError("TODO n")`. Bạn tự viết lại, chạy `pytest` để biết đúng sai. `main` là đáp án.
+Branch này là bản bài tập: 8 chỗ quan trọng bị xoá ruột, thay bằng `raise NotImplementedError("TODO n")`. Mỗi chỗ có gợi ý ngay trong code. Branch `main` là đáp án, làm xong rồi hẵng xem.
 
 ```bash
-git checkout develop
 pip install -r requirements-dev.txt
-pytest -q              # lúc đầu đỏ; làm xong 8 TODO thì xanh hết
+pytest -q                          # lúc đầu đỏ
+pytest -q tests/test_documents.py  # làm từng TODO, chạy file test tương ứng
 ```
 
-Danh sách TODO và gợi ý nằm trong README của branch `develop`.
+| TODO | File | Việc cần làm | Kiến thức | Test kiểm tra |
+|---|---|---|---|---|
+| 1 | `services/documents.py` `_sections` | Tách văn bản luật theo từng Điều bằng regex | Cắt đoạn (chunking) theo cấu trúc tài liệu | `test_documents.py` |
+| 2 | `services/embeddings.py` `encode` | Thêm tiền tố `query: ` / `passage: `, chuẩn hoá vector | Embedding họ e5, vì sao cần chuẩn hoá | `test_embeddings_prompt.py::test_e5…` |
+| 3 | `services/vector_store.py` `build` | Mã hoá các đoạn, dựng `faiss.IndexFlatIP` | Kho vector (FAISS), tích vô hướng = cosine | `test_rag_service.py` |
+| 4 | `services/vector_store.py` `search` | Tìm k đoạn gần nhất, bỏ kết quả `-1` | Tìm kiếm top-k | `test_rag_service.py` |
+| 5 | `services/rag.py` `build_prompt` | Đánh số tài liệu [1] [2], ghép system và user | Prompt RAG có trích dẫn | `test_embeddings_prompt.py::test_build_prompt…` |
+| 6 | `services/llm.py` `generate` | Chat template của Qwen, sinh chữ, chỉ lấy token mới | LLM chạy tại chỗ (bài 03) | `test_llm.py` |
+| 7 | `schemas.py` `AskRequest` | Kiểm tra dữ liệu bằng `Field` | Pydantic (bài 04) | `test_api.py::test_ask_validates_input` |
+| 8 | `api/routes.py` `ask` | Nối endpoint với service | FastAPI (bài 04) | `test_api.py` |
+
+Thứ tự gợi ý: 1, 2, 3, 4, 5 (ống RAG chạy được), rồi 7, 8 (API), cuối cùng 6 (bộ não thật). Test dùng model giả nên chạy trong vài giây, không cần tải gì. Xanh hết thì chạy `python -m app` để thử với model thật.
 
 ## Chạy test
 

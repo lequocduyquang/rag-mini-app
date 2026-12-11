@@ -134,6 +134,7 @@ class RAGService:
 
 
 def build_prompt(question: str, sources: list[RetrievedChunk]) -> list[Message]:
-    docs = "\n\n".join(f"[{n}] {s.chunk.context}" for n, s in enumerate(sources, 1))
-    return [{"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content": f"TÀI LIỆU:\n{docs}\n\nCÂU HỎI: {question}"}]
+    # TODO 5: ghép prompt cho LLM.
+    # - Mỗi đoạn một khối "[n] {chunk.context}", n đếm từ 1, các khối cách nhau một dòng trống ("\n\n")
+    # - Trả về 2 tin nhắn: system = SYSTEM_PROMPT, user = "TÀI LIỆU:\n{các khối}\n\nCÂU HỎI: {question}"
+    raise NotImplementedError("TODO 5: build_prompt")
