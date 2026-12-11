@@ -14,9 +14,7 @@ class Settings(BaseSettings):
     cache_dir: Path = ROOT / ".cache"        # kho FAISS đã mã hoá, để lần sau khỏi mã hoá lại
 
     embed_model: str = "intfloat/multilingual-e5-small"
-    openai_api_key: str | None = None        # có key thì dùng OpenAI, không có thì dùng model chạy trên máy
-    openai_model: str = "gpt-4.1-mini"
-    local_model: str = "Qwen/Qwen2.5-0.5B-Instruct"
+    llm_model: str = "Qwen/Qwen2.5-0.5B-Instruct"   # có GPU thì thử Qwen/Qwen2.5-1.5B-Instruct, trả lời tốt hơn
 
     chunk_size: int = 1000
     chunk_overlap: int = 150

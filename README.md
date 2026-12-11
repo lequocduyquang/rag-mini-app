@@ -1,6 +1,6 @@
 # 📚 RAG mini: hỏi đáp pháp luật và tài liệu của bạn
 
-App nhỏ để **trải nghiệm RAG thật**. Hỏi *"Vượt đèn đỏ bằng xe máy bị phạt bao nhiêu?"*: app tìm đúng Điều trong Nghị định 168/2024, rồi nhờ LLM trả lời **chỉ dựa trên văn bản đó**, có ghi nguồn [1], [2]. Bạn cũng tải được PDF, TXT, MD của mình lên để hỏi.
+App nhỏ để **trải nghiệm RAG thật**. Hỏi *"Vượt đèn đỏ bằng xe máy bị phạt bao nhiêu?"*: app tìm đúng Điều trong Nghị định 168/2024, rồi nhờ Qwen (chạy ngay trên máy, không cần API key) trả lời **chỉ dựa trên văn bản đó**, có ghi nguồn [1], [2]. Bạn cũng tải được PDF, TXT, MD của mình lên để hỏi.
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/lequocduyquang/rag-mini-app/blob/main/colab.ipynb)
 
@@ -13,7 +13,7 @@ App nhỏ để **trải nghiệm RAG thật**. Hỏi *"Vượt đèn đỏ bằ
 ## Chạy nhanh trên Colab
 
 1. Bấm **Open in Colab** ở trên.
-2. Không bắt buộc: thêm OpenAI key vào mục 🔑 **Secrets**, đặt tên `OPENAI_API_KEY`.
+2. Nên bật GPU cho nhanh: **Runtime → Change runtime type → T4 GPU**. CPU vẫn chạy được, chỉ chậm hơn.
 3. Chạy lần lượt các ô. Ô cuối in ra link `https://....gradio.live`, mở trên máy tính hay điện thoại đều được.
 
 ## Chạy trên máy
@@ -23,19 +23,16 @@ git clone https://github.com/lequocduyquang/rag-mini-app.git
 cd rag-mini-app
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-export OPENAI_API_KEY=sk-...       # không bắt buộc
 python -m app                      # http://127.0.0.1:8000 (chat ở /ui, API ở /docs)
 ```
 
-**Chọn bộ não:**
-- Có `OPENAI_API_KEY` thì app dùng `gpt-4.1-mini`.
-- Không có key thì app dùng `Qwen/Qwen2.5-0.5B-Instruct` chạy ngay trên máy. Model này chậm hơn và trả lời kém hơn.
+**Bộ não:** `Qwen/Qwen2.5-0.5B-Instruct` chạy ngay trên máy, không cần API key. Lần đầu chạy, app tải model về (khoảng 1 GB). Có GPU thì app tự dùng GPU. Muốn trả lời tốt hơn thì đổi sang bản 1.5B: `export LLM_MODEL=Qwen/Qwen2.5-1.5B-Instruct`. Bản này chậm hơn nhiều nếu chạy bằng CPU.
 
 **Tốc độ:**
 - Lần đầu hỏi một bộ tài liệu, app phải mã hoá: bộ luật có khoảng 1.200 đoạn, mất 1 đến 3 phút trên CPU.
 - Kho đã mã hoá được lưu vào `.cache/`, lần sau nạp lại ngay.
 
-Mọi cấu hình đều đọc từ biến môi trường hoặc file `.env`, xem `app/config.py`. Ví dụ: `OPENAI_MODEL`, `EMBED_MODEL`, `CHUNK_SIZE`, `DEFAULT_TOP_K`.
+Mọi cấu hình đều đọc từ biến môi trường hoặc file `.env`, xem `app/config.py`. Ví dụ: `LLM_MODEL`, `EMBED_MODEL`, `CHUNK_SIZE`, `DEFAULT_TOP_K`.
 
 ## Gọi API
 
@@ -68,7 +65,7 @@ app/
     ├── documents.py     đọc file, cắt đoạn; văn bản luật cắt theo từng Điều
     ├── embeddings.py    Embedder (Protocol) và E5Embedder
     ├── vector_store.py  kho FAISS: build, search, save, load
-    ├── llm.py           LLM (Protocol), OpenAILLM, LocalLLM
+    ├── llm.py           LLM (Protocol), LocalLLM (Qwen)
     └── rag.py           RAGService: quản lý bộ tài liệu, tìm, ghép prompt, hỏi
 scripts/fetch_laws.py    tải lại văn bản luật từ Hugging Face
 tests/                   pytest, dùng embedder và LLM giả, không cần tải model
@@ -79,7 +76,7 @@ tài liệu ─► cắt theo Điều / đoạn 1000 ký tự ─► mã hoá (e
 câu hỏi  ─► mã hoá (e5) ─► tìm k đoạn gần nhất ─► prompt: luật trả lời + [1] [2] ... + câu hỏi ─► LLM
 ```
 
-`RAGService` nhận `Embedder` và `LLM` từ bên ngoài (dependency injection). Nhờ vậy test thay được bằng bản giả, và muốn đổi sang model khác chỉ cần viết một class mới.
+`RAGService` nhận `Embedder` và `LLM` từ bên ngoài (dependency injection). Nhờ vậy test thay được bằng bản giả, và muốn đổi sang model khác chỉ cần viết một class mới có hàm `generate`.
 
 ## Chạy test
 

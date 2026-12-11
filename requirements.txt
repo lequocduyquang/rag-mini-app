@@ -7,6 +7,5 @@ faiss-cpu
 sentence-transformers
 langchain-text-splitters
 pypdf
-openai
 transformers
 torch

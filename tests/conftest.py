@@ -53,7 +53,7 @@ def settings(tmp_path):
     (tmp_path / "data" / "quy-che").mkdir()
     (tmp_path / "data" / "luat" / "luat-thu.md").write_text(LAW, encoding="utf-8")
     (tmp_path / "data" / "quy-che" / "phuc-khao.md").write_text(RULE, encoding="utf-8")
-    return Settings(data_dir=tmp_path / "data", cache_dir=tmp_path / "cache", openai_api_key=None,
+    return Settings(data_dir=tmp_path / "data", cache_dir=tmp_path / "cache",
                     chunk_size=500, chunk_overlap=50, default_top_k=2)
 
 

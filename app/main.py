@@ -9,13 +9,13 @@ from fastapi.responses import JSONResponse, RedirectResponse
 from app.api.routes import router
 from app.config import Settings, get_settings
 from app.services.embeddings import E5Embedder
-from app.services.llm import create_llm
+from app.services.llm import LocalLLM
 from app.services.rag import CollectionNotFoundError, RAGService
 from app.ui import build_ui
 
 
 def create_service(settings: Settings) -> RAGService:
-    return RAGService(settings, E5Embedder(settings.embed_model), create_llm(settings))
+    return RAGService(settings, E5Embedder(settings.embed_model), LocalLLM(settings.llm_model))
 
 
 def create_app(settings: Settings | None = None, service: RAGService | None = None) -> FastAPI:
