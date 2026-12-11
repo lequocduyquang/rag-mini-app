@@ -1,3 +1,7 @@
+fastapi
+uvicorn[standard]
+python-multipart
+pydantic-settings
 gradio
 faiss-cpu
 sentence-transformers
