@@ -25,6 +25,14 @@ def test_store_is_cached_on_disk(settings, service, llm):
     assert fresh.get_collection("quy-che").store.chunks[0].source == "phuc-khao.md"
 
 
+def test_documents_and_questions_use_different_prefix(settings, llm):
+    from app.services.rag import RAGService
+    from tests.conftest import FakeEmbedder
+    embedder = FakeEmbedder()
+    RAGService(settings, embedder, llm).ask("quy-che", "phúc khảo", k=1)
+    assert embedder.calls == [False, True]      # dựng kho: tài liệu (passage), rồi mới mã hoá câu hỏi (query)
+
+
 def test_unknown_collection_raises(service):
     with pytest.raises(CollectionNotFoundError):
         service.ask("khong-co", "hỏi gì đó")
