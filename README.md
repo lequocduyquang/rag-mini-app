@@ -78,6 +78,67 @@ câu hỏi  ─► mã hoá (e5) ─► tìm k đoạn gần nhất ─► promp
 
 `RAGService` nhận `Embedder` và `LLM` từ bên ngoài (dependency injection). Nhờ vậy test thay được bằng bản giả, và muốn đổi sang model khác chỉ cần viết một class mới có hàm `generate`.
 
+## Thiết kế hệ thống
+
+```mermaid
+flowchart LR
+    U["Người dùng<br/>trình duyệt"] -->|"chat, tải file"| UI["Gradio UI<br/>/ui"]
+    C["Ứng dụng khác<br/>curl, app di động"] -->|"HTTP JSON"| API["FastAPI<br/>/api/*"]
+
+    subgraph Server["Một tiến trình Python (uvicorn)"]
+        UI --> SVC["RAGService"]
+        API --> SVC
+        SVC --> DOC["documents<br/>đọc, cắt theo Điều"]
+        SVC --> EMB["E5Embedder<br/>multilingual-e5-small"]
+        SVC --> VS["VectorStore<br/>FAISS IndexFlatIP"]
+        SVC --> LLM["LocalLLM<br/>Qwen2.5 Instruct"]
+    end
+
+    DATA[("data/<br/>luat, quy-che")] --> DOC
+    VS <-->|"lưu, nạp"| CACHE[("cache/<br/>index.faiss, chunks.json")]
+    HF["Hugging Face Hub"] -.->|"tải model lần đầu"| EMB
+    HF -.->|"tải model lần đầu"| LLM
+```
+
+Hỏi một câu thì dữ liệu đi như sau:
+
+```mermaid
+sequenceDiagram
+    actor U as Người dùng
+    participant A as /api/ask hoặc UI
+    participant S as RAGService
+    participant E as E5Embedder
+    participant V as VectorStore
+    participant L as LocalLLM
+
+    U->>A: question, collection_id, k
+    A->>A: Pydantic kiểm tra (1 đến 1000 ký tự, k từ 1 đến 10)
+    A->>S: ask()
+    S->>E: encode("query: " + question)
+    E-->>S: vector 384 chiều
+    S->>V: search(vector, k)
+    V-->>S: k đoạn + điểm cosine
+    S->>S: build_prompt: luật trả lời + [1]..[k] + câu hỏi
+    S->>L: generate(messages)
+    L-->>S: câu trả lời có [n]
+    S-->>A: Answer(text, llm, sources)
+    A-->>U: JSON hoặc chat kèm các đoạn đã tìm
+```
+
+Bản đầy đủ ở [docs/system-design.md](docs/system-design.md): các lớp trong code, luồng tạo kho, mô hình dữ liệu, các quyết định thiết kế kèm lý do, chạy đồng thời, an toàn, và muốn chạy thật cho nhiều người thì đổi gì.
+
+## Bài tập: branch `develop`
+
+Branch [`develop`](https://github.com/lequocduyquang/rag-mini-app/tree/develop) là bản bài tập: 8 chỗ quan trọng bị xoá ruột, thay bằng `raise NotImplementedError("TODO n")`. Bạn tự viết lại, chạy `pytest` để biết đúng sai. `main` là đáp án.
+
+```bash
+git checkout develop
+pip install -r requirements-dev.txt
+pytest -q              # lúc đầu đỏ; làm xong 8 TODO thì xanh hết
+```
+
+Danh sách TODO và gợi ý nằm trong README của branch `develop`.
+
 ## Chạy test
 
 ```bash
